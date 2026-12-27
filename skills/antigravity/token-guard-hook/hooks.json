@@ -1,0 +1,24 @@
+{
+  "token-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B ./scripts/token_guard_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -B ./scripts/token_guard_hook.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
