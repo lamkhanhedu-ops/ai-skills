@@ -17,8 +17,9 @@ Token đắt nhất ở **số lượt gọi (turns)** và **nhiễu đầu ra c
 ## 5 Trụ Cột Thực Thi
 
 1. **Gộp lượt (Batch):** Gọi song song trong 1 lượt mọi thao tác đọc/tìm/sửa độc lập; trong terminal nối bước phụ thuộc bằng `&&` và kiểm tra độc lập bằng `;`.
-2. **Bản đồ trước, đọc đoạn sau (Map → Slice):**
+2. **Bản đồ trước, đọc đoạn sau (Map → Graph → Slice):**
    - Khảo sát dự án lạ bằng [project_outline.py](./scripts/project_outline.py) (tự đọc `.gitignore`, đánh dấu tệp nặng `>= 20KB`).
+   - Dò tệp trung tâm (`--hubs`), phạm vi ảnh hưởng trước khi sửa (`--impact`), đường nối 2 module (`--path`) hoặc điểm định nghĩa/gọi (`--symbol`) bằng [dep_graph.py](./scripts/dep_graph.py) (Python/JS/TS, gắn nhãn `EXTRACTED`/`INFERRED`, cache `/tmp`).
    - Trước khi mở tệp dài (`> 300` dòng hoặc gắn cờ nặng), trích mục lục hàm/class + số dòng bằng [file_outline.py](./scripts/file_outline.py), rồi chỉ đọc đúng dải dòng cần thiết.
    - Bỏ qua lockfile (`*.lock`, `package-lock.json`), `dist/`, `build/`, `node_modules/`, file minified trừ khi buộc phải xem.
 3. **Chặn tràn log (Output Hygiene):**
@@ -33,7 +34,7 @@ Token đắt nhất ở **số lượt gọi (turns)** và **nhiễu đầu ra c
 
 ## Ranh Giới Bảo Toàn Chất Lượng (Không Thương Lượng)
 
-- **Không sửa mù:** Luôn đọc đủ chữ ký hàm, kiểu dữ liệu, cấu hình và điểm gọi liên quan — đọc đúng rẻ hơn debug sai nhiều lần.
+- **Không sửa mù:** Luôn đọc đủ chữ ký hàm, kiểu dữ liệu, cấu hình và điểm gọi liên quan (dùng `dep_graph.py --impact` / `--symbol` khi sửa interface chung) — đọc đúng rẻ hơn debug sai nhiều lần.
 - **Không cắt kiểm chứng:** Giữ đủ kiểm thử tương ứng mức rủi ro và chỉ báo đạt khi có kết quả chạy thật.
 - **Không nén mất bằng chứng:** Phản hồi ngắn gọn nhưng phải đủ: kết quả, tệp đã đổi, lệnh + kết quả kiểm chứng, giới hạn (nếu có); không dán lặp lại khối mã lớn vừa sửa trừ khi được hỏi.
 - Xem chi tiết bẫy "tiết kiệm giả" và ma trận rủi ro tại [quality-guardrails.md](./references/quality-guardrails.md).

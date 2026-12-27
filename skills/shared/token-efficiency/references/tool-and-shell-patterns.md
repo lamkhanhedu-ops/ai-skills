@@ -2,7 +2,7 @@
 
 Tài liệu tham chiếu cho `token-efficiency` (tương thích mọi môi trường macOS/Linux mà không giả định đã cài công cụ ngoài như `rg`). Chỉ nạp khi cần tra cứu mẫu lệnh cụ thể.
 
-## 1. Quy trình 3 công cụ chuẩn (Map → Slice → Compact Run)
+## 1. Quy trình 4 công cụ chuẩn (Map → Graph → Slice → Compact Run)
 
 Đặt `SKILL_SCRIPTS` là đường dẫn tới thư mục `scripts/` cạnh `SKILL.md`:
 
@@ -10,13 +10,24 @@ Tài liệu tham chiếu cho `token-efficiency` (tương thích mọi môi trư�
   ```bash
   python3 "$SKILL_SCRIPTS/project_outline.py" . --max-depth 3 --max-entries 20 --max-lines 100
   ```
-- **Bước 2 — Mục lục ký hiệu & dải dòng cho tệp lớn (tránh đọc trọn tệp > 300 dòng):**
+- **Bước 2 — Đồ thị phụ thuộc liên tệp & điểm gọi (Python/JS/TS, nhãn `EXTRACTED`/`INFERRED`, cache `/tmp`):**
+  ```bash
+  # Tìm các tệp trung tâm (god files) của dự án:
+  python3 "$SKILL_SCRIPTS/dep_graph.py" . --hubs --top 12
+  # Kiểm tra phạm vi ảnh hưởng trước khi sửa 1 tệp:
+  python3 "$SKILL_SCRIPTS/dep_graph.py" . --impact src/database.py --depth 2
+  # Truy vết đường nối ngắn nhất giữa 2 module:
+  python3 "$SKILL_SCRIPTS/dep_graph.py" . --path src/web_server.py src/database.py
+  # Tìm nơi định nghĩa (DEFINED) và các điểm gọi (USED) của 1 hàm/class:
+  python3 "$SKILL_SCRIPTS/dep_graph.py" . --symbol TenHamHoacClass
+  ```
+- **Bước 3 — Mục lục ký hiệu & dải dòng cho tệp lớn (tránh đọc trọn tệp > 300 dòng):**
   ```bash
   python3 "$SKILL_SCRIPTS/file_outline.py" path/to/large_file.py
   # Lọc thẳng theo từ khóa hàm/class:
   python3 "$SKILL_SCRIPTS/file_outline.py" path/to/large_file.ts --filter auth
   ```
-- **Bước 3 — Chạy build/test/lint chống tràn log (khử ANSI, gom dòng lặp, giữ nguyên exit code):**
+- **Bước 4 — Chạy build/test/lint chống tràn log (khử ANSI, gom dòng lặp, giữ nguyên exit code):**
   ```bash
   python3 "$SKILL_SCRIPTS/compact_exec.py" --max-lines 80 -- pytest -x --tb=short tests/test_target.py
   ```
